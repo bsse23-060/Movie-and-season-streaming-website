@@ -1,3 +1,21 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {filterCatalogue,parseSaved} from './model.mjs';
 test('catalogue and search',()=>{assert.equal(filterCatalogue().length,6);assert.deepEqual(filterCatalogue('  LAST   mystery ').map(x=>x.id),['signal']);assert.equal(filterCatalogue('unknown').length,0);assert.equal(filterCatalogue('', 'Animation').length,2);});
 test('saved items and malformed storage',()=>{const saved=parseSaved('["signal","signal","unknown"]');assert.equal(saved.size,1);assert.deepEqual(filterCatalogue('','All',true,saved).map(x=>x.id),['signal']);assert.equal(parseSaved('{broken').size,0);assert.equal(parseSaved('null').size,0);assert.equal(filterCatalogue('','Film',true,saved).length,0);});
+
+import { readFileSync } from 'node:fs';
+test('offline demonstration has no remote resources or playback surfaces',()=>{
+ const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
+ const html=read('./index.html');
+ for (const directive of ["default-src 'self'","script-src 'self'","frame-src 'none'","media-src 'none'","object-src 'none'","connect-src 'none'"]) {
+   assert.ok(html.includes(directive), 'Missing policy: '+directive);
+ }
+ assert.doesNotMatch(html, /<(?:iframe|video|audio|embed|object)\b/i);
+ for(const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)){
+   assert.match(match[1], /^\.\//, 'Resource must be relative');
+   assert.doesNotThrow(()=>readFileSync(new URL(match[1]==='./'?'./index.html':match[1], import.meta.url)));
+ }
+ for(const name of ['./catalogue.mjs','./model.mjs','./catalogue.css']){
+   const asset=read(name);
+   assert.doesNotMatch(asset, /https?:\/\/|(?:fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*\(|url\s*\(/i);
+ }
+});
