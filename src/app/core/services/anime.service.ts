@@ -98,6 +98,6 @@ export class AnimeService {
   getAnimeEmbedUrl(title: string, episode: number = 1): string {
     // Using gogoanime embed as fallback
     const sanitizedTitle = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    return `https://gogoplay1.com/embedplus?id=${sanitizedTitle}-episode-${episode}`;
+    return `https://example.invalid/embedplus?id=${sanitizedTitle}-episode-${episode}`;
   }
 }

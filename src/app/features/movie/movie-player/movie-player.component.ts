@@ -506,34 +506,8 @@ export class MoviePlayerComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   setVideoUrl() {
-    if (!this.movieId) return;
-    if (!environment.embedBaseUrl) {
-      this.trustedVideoUrl = null;
-      return;
-    }
-
-    let url = '';
-
-    // vidsrc-embed.ru uses tmdb id format
-    // For movies: https://vidsrc-embed.ru/embed/movie/{tmdb_id}
-    // For TV shows (series): https://vidsrc-embed.ru/embed/tv/{tmdb_id}
-    // For TV episodes: https://vidsrc-embed.ru/embed/tv/{tmdb_id}/{season}-{episode}
-    // For anime: Use alternative embed with gogoanime
-
-    if (this.mediaType === 'anime') {
-      // For anime, try to use gogoanime embed or fallback
-      const animeTitle = this.mediaDetails?.title || this.mediaDetails?.name || '';
-      const sanitizedTitle = animeTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      url = `https://gogoplay1.com/embedplus?id=${sanitizedTitle}-episode-${this.episode}`;
-    } else if (this.mediaType === 'tv') {
-      // TV show: include season and episode
-      url = `${environment.embedBaseUrl}/embed/tv/${this.movieId}/${this.season}-${this.episode}`;
-    } else {
-      // Movie
-      url = `${environment.embedBaseUrl}/embed/movie/${this.movieId}`;
-    }
-
-    this.trustedVideoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+    // Playback requires a verified distribution licence and approved provider.
+    this.trustedVideoUrl = null;
   }
 
   getProductionCompanies(): string {

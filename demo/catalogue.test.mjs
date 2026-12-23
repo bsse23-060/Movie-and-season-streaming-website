@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {filterCatalogue,parseSaved} from './model.mjs';
+test('catalogue and search',()=>{assert.equal(filterCatalogue().length,6);assert.deepEqual(filterCatalogue('  LAST   mystery ').map(x=>x.id),['signal']);assert.equal(filterCatalogue('unknown').length,0);assert.equal(filterCatalogue('', 'Animation').length,2);});
+test('saved items and malformed storage',()=>{const saved=parseSaved('["signal","signal","unknown"]');assert.equal(saved.size,1);assert.deepEqual(filterCatalogue('','All',true,saved).map(x=>x.id),['signal']);assert.equal(parseSaved('{broken').size,0);assert.equal(parseSaved('null').size,0);assert.equal(filterCatalogue('','Film',true,saved).length,0);});
