@@ -11,3 +11,21 @@ export function filterCatalogue(query='',kind='All',savedOnly=false,saved=new Se
  return catalogue.filter(x=>(kind==='All'||x.kind===kind)&&(!savedOnly||saved.has(x.id))&&words.every(word=>[x.title,x.kind,x.genre,x.year,x.description].join(' ').toLowerCase().includes(word)));
 }
 export function parseSaved(value){try{let items=JSON.parse(value);return new Set(Array.isArray(items)?items.filter(id=>catalogue.some(x=>x.id===id)):[]);}catch{return new Set();}}
+
+export const WATCHLIST_KEY='popaura-saved-v1';
+export function readWatchlist(storage, fallback=new Set()){
+ try{
+  return {saved:parseSaved(storage.getItem(WATCHLIST_KEY)),persistent:true};
+ }catch{return {saved:new Set(fallback),persistent:false};}
+}
+export function toggleWatchlist(id, previous, storage, persistent=true){
+ if(!catalogue.some(x=>x.id===id))throw new RangeError('Unknown catalogue item');
+ // Read the most recent storage value immediately before modifying it, so stale
+ // tabs do not routinely replace changes made elsewhere.
+ const current=persistent?readWatchlist(storage,previous):{saved:new Set(previous),persistent:false};
+ if(current.saved.has(id))current.saved.delete(id);else current.saved.add(id);
+ try{
+  storage.setItem(WATCHLIST_KEY,JSON.stringify([...current.saved]));
+  return {saved:current.saved,persistent:true};
+ }catch{return {saved:current.saved,persistent:false};}
+}
