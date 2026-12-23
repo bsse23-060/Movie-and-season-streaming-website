@@ -12,4 +12,4 @@ The standalone demo source lives in `demo/` on the `main` branch. Use a local HT
 
 The original Angular project is preserved on `main` for study. Its previous external player is disabled and its embedded TMDB key removed. The standalone catalogue demo is independent of that application and does not require API access. A production media service would require verified distribution rights and an authorized provider; playback is not offered here. If the previously committed API key was intended to remain secret, rotate it in its provider account because older commits retain history.
 
-Watchlist data remains in local storage on the current browser. No sign in, billing, media files or external analytics are part of this demo.
+Watchlist data stays in the current browser and synchronizes across open tabs. If browser storage is blocked, the interface clearly identifies the watchlist as temporary. Clear filters restores the complete catalogue without removing saved titles. No sign in, billing, media files or external analytics are part of this demo.

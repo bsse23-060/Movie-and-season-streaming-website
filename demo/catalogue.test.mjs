@@ -19,3 +19,20 @@ test('offline demonstration has no remote resources or playback surfaces',()=>{
    assert.doesNotMatch(asset, /https?:\/\/|(?:fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*\(|url\s*\(/i);
  }
 });
+
+import { WATCHLIST_KEY, readWatchlist, toggleWatchlist } from './model.mjs';
+test('watchlist changes use the latest cross-tab storage and preserve previous state',()=>{
+ let raw='["signal"]';const storage={getItem:key=>{assert.equal(key,WATCHLIST_KEY);return raw;},setItem:(key,value)=>{assert.equal(key,WATCHLIST_KEY);raw=value;}};
+ const stale=new Set();const result=toggleWatchlist('paper',stale,storage);
+ assert.deepEqual([...result.saved],['signal','paper']);assert.equal(result.persistent,true);assert.equal(stale.size,0);
+ assert.deepEqual([...toggleWatchlist('signal',result.saved,storage).saved],['paper']);
+ assert.throws(()=>toggleWatchlist('unknown',new Set(),storage),RangeError);
+});
+test('blocked storage falls back without silently claiming persistence',()=>{
+ const storage={getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}};
+ const read=readWatchlist(storage,new Set(['signal']));
+ assert.equal(read.persistent,false);assert.deepEqual([...read.saved],['signal']);
+ const result=toggleWatchlist('paper',read.saved,storage,false);
+ assert.equal(result.persistent,false);assert.deepEqual([...result.saved],['signal','paper']);
+ assert.equal(read.saved.size,1);
+});
