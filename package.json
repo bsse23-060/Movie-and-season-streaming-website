@@ -5,8 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "build:pages": "ng build --base-href /Movie-and-season-streaming-website/",
-    "deploy:pages": "npm run build:pages && angular-cli-ghpages --dir=dist/popaurastream/browser --branch=gh-pages",
+    "build:pages": "node scripts/build-pages.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:popaurastream": "node dist/popaurastream/server/server.mjs"

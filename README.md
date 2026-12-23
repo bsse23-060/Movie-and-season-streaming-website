@@ -6,10 +6,10 @@ An accessible, responsive catalogue prototype showcasing search, format filters,
 
 ## Run locally
 
-The standalone demo source lives in `demo/` on the `main` branch. Use a local HTTP server (for example, `python -m http.server 8000 --directory demo`) and open http://localhost:8000. Run the logic regression tests with `node --test demo/catalogue.test.mjs`. The `gh-pages` branch is the deployed copy; its root and search route are supported.
+The standalone demo source lives in `demo/` on the `main` branch. Use a local HTTP server (for example, `python -m http.server 8000 --directory demo`) and open http://localhost:8000. Run the logic regression tests with `node --test demo/catalogue.test.mjs`. Run `npm run build:pages` to produce the dependency-free static export in `dist/catalogue/`. The `gh-pages` branch is the deployed copy; its root, search route and fallback are supported. The build deliberately never exports the old Angular bundle.
 
 ## Legacy Angular source
 
-The original Angular project is preserved on `main` for study. Its previous external player is disabled and its embedded TMDB key removed. The standalone catalogue demo is independent of that application and does not require API access. A production media service would require verified distribution rights and an authorized provider; playback is not offered here. If the previously committed API key was intended to remain secret, rotate it in its provider account because older commits retain history.
+The original Angular project is preserved on `main` for study only. Its legacy runtime dependency lockfile has known security advisories; do not deploy the Angular server or old compiled assets without migrating and retesting the dependencies. The former direct Angular Pages deployment command has been removed. Its previous external player is disabled and its embedded TMDB key removed. The standalone catalogue demo is independent of that application and does not require API access. A production media service would require verified distribution rights and an authorized provider; playback is not offered here. If the previously committed API key was intended to remain secret, rotate it in its provider account because older commits retain history.
 
 Watchlist data stays in the current browser and synchronizes across open tabs. If browser storage is blocked, the interface clearly identifies the watchlist as temporary. Clear filters restores the complete catalogue without removing saved titles. No sign in, billing, media files or external analytics are part of this demo.

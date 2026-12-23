@@ -36,3 +36,19 @@ test('blocked storage falls back without silently claiming persistence',()=>{
  assert.equal(result.persistent,false);assert.deepEqual([...result.saved],['signal','paper']);
  assert.equal(read.saved.size,1);
 });
+import { readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+test('the Pages exporter emits only the offline catalogue and supported routes',()=>{
+ const result=spawnSync(process.execPath,[fileURLToPath(new URL("../scripts/build-pages.mjs",import.meta.url))],{encoding:"utf8"});assert.equal(result.status,0,result.stderr);
+ const root=new URL('../dist/catalogue/',import.meta.url);
+ const read=name=>readFileSync(new URL(name,root),'utf8');
+ const expected=['.nojekyll','404.html','README.md','catalogue.css','catalogue.mjs','favicon.svg','index.html','model.mjs','search'];
+ assert.deepEqual(readdirSync(root).sort(),expected.sort());
+ assert.deepEqual(readdirSync(new URL('search/',root)),['index.html']);
+ for(const [file,prefix] of [['index.html','./'],['search/index.html','../'],['404.html','/Movie-and-season-streaming-website/']]){
+  assert.ok(read(file).includes('src="'+prefix+'catalogue.mjs"'));
+  assert.doesNotMatch(read(file),/<(?:iframe|video|audio|embed|object)\b/i);
+ }
+ assert.match(read('README.md'),/https:\/\/bsse23-060\.github\.io\/Movie-and-season-streaming-website\//);
+});
