@@ -6,9 +6,26 @@ export const catalogue = Object.freeze([
 {id:'orbit', title:'Orbit House', kind:'Series', genre:'Science fiction', year:2026, description:'Six residents share an unusual apartment above a futuristic city.'},
 {id:'tiny', title:'Tiny Giants', kind:'Animation', genre:'Comedy', year:2025, description:'The inhabitants of a miniature workshop attempt a very large invention.'}
 ]);
-export function filterCatalogue(query='',kind='All',savedOnly=false,saved=new Set()){
- const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
- return catalogue.filter(x=>(kind==='All'||x.kind===kind)&&(!savedOnly||saved.has(x.id))&&words.every(word=>[x.title,x.kind,x.genre,x.year,x.description].join(' ').toLowerCase().includes(word)));
+export const SORTS=Object.freeze(['Catalogue order','Newest first','Title A–Z']);
+export const KINDS=Object.freeze(['All','Film','Series','Animation']);
+const normalize=value=>String(value).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+export function filterCatalogue(query='',kind='All',savedOnly=false,saved=new Set(),sort=SORTS[0]){
+ const words=normalize(query).split(/\s+/).filter(Boolean);
+ const items=catalogue.filter(x=>(kind==='All'||x.kind===kind)&&(!savedOnly||saved.has(x.id))&&words.every(word=>normalize([x.title,x.kind,x.genre,x.year,x.description].join(' ')).includes(word)));
+ if(sort===SORTS[1])items.sort((a,b)=>b.year-a.year||a.title.localeCompare(b.title,'en'));
+ if(sort===SORTS[2])items.sort((a,b)=>a.title.localeCompare(b.title,'en'));
+ return items;
+}
+export function readView(href){
+ const q=new URL(href).searchParams;
+ return {query:(q.get('q')||'').slice(0,200),kind:KINDS.includes(q.get('kind'))?q.get('kind'):'All',sort:SORTS.includes(q.get('sort'))?q.get('sort'):SORTS[0]};
+}
+export function writeView(href,{query,kind,sort}){
+ const u=new URL(href);
+ for(const [key,value,fallback] of [['q',query.trim().slice(0,200),''],['kind',kind,'All'],['sort',sort,SORTS[0]]]){
+  if(value===fallback)u.searchParams.delete(key);else u.searchParams.set(key,value);
+ }
+ return u;
 }
 export function parseSaved(value){try{let items=JSON.parse(value);return new Set(Array.isArray(items)?items.filter(id=>catalogue.some(x=>x.id===id)):[]);}catch{return new Set();}}
 
