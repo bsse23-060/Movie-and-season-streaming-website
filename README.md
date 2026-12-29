@@ -2,7 +2,7 @@
 
 [Open the live catalogue demo](https://bsse23-060.github.io/Movie-and-season-streaming-website/) · [Direct search route](https://bsse23-060.github.io/Movie-and-season-streaming-website/search/)
 
-An accessible, responsive catalogue prototype showcasing search, format filters, and a browser-local watchlist. All six entries are fictional. The public deployment deliberately uses no streaming providers, embedded players, third-party requests, API keys or real media.
+An accessible, responsive catalogue prototype showcasing search, format filters, and a browser-local watchlist. Browse six fictional titles and three separately labelled historical film records. Search the archive by year, place, title or genre, and save titles from either collection together. The public deployment deliberately uses no streaming providers, embedded players, third-party requests, API keys or real media.
 
 ## Run locally
 
@@ -17,3 +17,13 @@ Watchlist data stays in the current browser and synchronizes across open tabs. I
 ## Discovery and browser QA
 
 Search handles accents and punctuation; the format, query and sort order persist in the address bar for bookmarking or sharing. The watchlist stays browser-local rather than becoming part of a shared URL. Sorting supports catalogue order, newest-first and title order. To reproduce functional browser QA locally, run `npm run build:pages`, install Playwright and Chromium, then `python tests/catalogue_browser.py`. Checks exercise the exported search route, reload, cross-tab saving, the 320px mobile layout and absence of external requests.
+
+## Film archive sources
+
+These are catalogue records, not streaming links. Titles and years come from the Library of Congress; the short descriptions are written for PopAura. The app does not request any media, images or remote metadata.
+
+- [The Great Train Robbery (1903), record 00694220](https://www.loc.gov/item/00694220/)
+- [A Trip Down Market Street Before the Fire (1906), record 00694408](https://www.loc.gov/item/00694408/)
+- [The San Francisco Disaster (1906), record 00694433](https://www.loc.gov/item/00694433/)
+
+Try **Film archive** and search **1906 San Francisco** to compare a street scene before the earthquake with the aftermath. The current collection is part of a saved search link; individual watchlists are not.

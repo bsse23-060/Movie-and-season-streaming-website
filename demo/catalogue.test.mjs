@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {filterCatalogue,parseSaved} from './model.mjs';
-test('catalogue and search',()=>{assert.equal(filterCatalogue().length,6);assert.deepEqual(filterCatalogue('  LAST   mystery ').map(x=>x.id),['signal']);assert.equal(filterCatalogue('unknown').length,0);assert.equal(filterCatalogue('', 'Animation').length,2);});
+test('catalogue and search',()=>{assert.equal(filterCatalogue().length,9);assert.deepEqual(filterCatalogue('  LAST   mystery ').map(x=>x.id),['signal']);assert.equal(filterCatalogue('unknown').length,0);assert.equal(filterCatalogue('', 'Animation').length,2);});
 test('saved items and malformed storage',()=>{const saved=parseSaved('["signal","signal","unknown"]');assert.equal(saved.size,1);assert.deepEqual(filterCatalogue('','All',true,saved).map(x=>x.id),['signal']);assert.equal(parseSaved('{broken').size,0);assert.equal(parseSaved('null').size,0);assert.equal(filterCatalogue('','Film',true,saved).length,0);});
 
 import { readFileSync } from 'node:fs';
@@ -56,15 +56,27 @@ test('the Pages exporter emits only the offline catalogue and supported routes',
 import {readView,writeView,SORTS} from './model.mjs';
 test('punctuation and accents do not stop factual metadata searches; sorted lists are independent',()=>{
  assert.deepEqual(filterCatalogue('science-fiction, óRbit!').map(x=>x.id),['orbit']);
- assert.deepEqual(filterCatalogue('','Film',false,new Set(),SORTS[1]).map(x=>x.id),['northbound','after']);
- assert.deepEqual(filterCatalogue('','All',false,new Set(),SORTS[2]).map(x=>x.id),['after','northbound','orbit','paper','signal','tiny']);
+ assert.deepEqual(filterCatalogue('','Film',false,new Set(),SORTS[1]).map(x=>x.id),['northbound','after','loc-00694408','loc-00694433','loc-00694220']);
+ assert.deepEqual(filterCatalogue('','All',false,new Set(),SORTS[2]).map(x=>x.id),['loc-00694408','after','northbound','orbit','paper','loc-00694220','signal','loc-00694433','tiny']);
  assert.equal(filterCatalogue()[0].id,'northbound');
 });
 test('view params round-trip bounded searches, valid filters, and preserve unrelated parameters',()=>{
  const base='https://example.test/search/?x=1#anchor';
  const u=writeView(base,{query:'  radio mystery  ',kind:'Series',sort:SORTS[2]});
- assert.deepEqual(readView(u),{query:'radio mystery',kind:'Series',sort:SORTS[2]});
+ assert.deepEqual(readView(u),{query:'radio mystery',kind:'Series',sort:SORTS[2],collection:'All titles'});
  assert.equal(u.searchParams.get('x'),'1');assert.equal(u.hash,'#anchor');
- assert.deepEqual(readView('https://example.test/?kind=bad&sort=bad'),{query:'',kind:'All',sort:SORTS[0]});
+ assert.deepEqual(readView('https://example.test/?kind=bad&sort=bad'),{query:'',kind:'All',sort:SORTS[0],collection:'All titles'});
  assert.equal(readView(base.split('#')[0]+'&q='+'x'.repeat(250)).query.length,200);
+});
+
+test('archival records, fictional collection, watchlist intersection and share links',()=>{
+ const archive='Film archive', fiction='Fictional collection';
+ const ids=(q,kind,savedOnly,saved,collection)=>filterCatalogue(q,kind,savedOnly,saved,SORTS[0],collection).map(x=>x.id);
+ assert.deepEqual(ids('1906 san francisco','Film',false,new Set(),archive),['loc-00694408','loc-00694433']);
+ assert.deepEqual(ids('western','Film',true,new Set(['loc-00694220','signal']),archive),['loc-00694220']);
+ assert.deepEqual(ids('','Series',false,new Set(),archive),[]);
+ assert.equal(ids('','All',false,new Set(),fiction).length,6);
+ const u=writeView('https://example.test/?other=1',{query:'',kind:'All',sort:SORTS[0],collection:archive});
+ assert.equal(readView(u).collection,archive); assert.equal(u.searchParams.get('other'),'1');
+ u.searchParams.set('collection','future'); assert.equal(readView(u).collection,'All titles');
 });
