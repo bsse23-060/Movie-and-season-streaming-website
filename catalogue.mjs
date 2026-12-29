@@ -1,13 +1,18 @@
-import { filterCatalogue, parseSaved, WATCHLIST_KEY, readWatchlist, toggleWatchlist } from './model.mjs';
+import { filterCatalogue, parseSaved, WATCHLIST_KEY, readWatchlist, toggleWatchlist, readView, writeView } from './model.mjs';
 const get=id=>document.getElementById(id);
 let storage;
 try{storage=window.localStorage;}catch{}
 let {saved,persistent}=readWatchlist(storage);
-let kind='All',savedOnly=false;
+const initial=readView(location.href);
+let kind=initial.kind,savedOnly=false;
+get('query').value=initial.query;
+get('sort').value=initial.sort;
+get('filters').querySelectorAll('input').forEach(el=>el.checked=el.value===kind);
 function element(tag,text,cls){const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;}
 function render(){
  const previousFocus=document.activeElement?.dataset?.id;
- const items=filterCatalogue(get('query').value,kind,savedOnly,saved);
+ const items=filterCatalogue(get('query').value,kind,savedOnly,saved,get('sort').value);
+ history.replaceState(null,'',writeView(location.href,{query:get('query').value,kind,sort:get('sort').value}));
  get('count').textContent=String(saved.size);
  get('saved').setAttribute('aria-pressed',String(savedOnly));
  get('storage-note').textContent=persistent?'Watchlist saved in this browser.':'Watchlist is temporary because browser storage is unavailable.';
@@ -24,9 +29,10 @@ function render(){
  if(previousFocus){const next=[...get('results').querySelectorAll('button')].find(b=>b.dataset.id===previousFocus);(next||get('saved')).focus();}
 }
 get('query').addEventListener('input',render);
+get('sort').addEventListener('change',render);
 get('filters').addEventListener('change',e=>{if(e.target.name==='kind'){kind=e.target.value;render();}});
 get('saved').addEventListener('click',()=>{savedOnly=!savedOnly;render();});
-get('reset').addEventListener('click',()=>{get('query').value='';kind='All';savedOnly=false;get('filters').querySelector('[value="All"]').checked=true;render();get('query').focus();});
+get('reset').addEventListener('click',()=>{get('query').value='';kind='All';get('sort').selectedIndex=0;savedOnly=false;get('filters').querySelector('[value="All"]').checked=true;render();get('query').focus();});
 window.addEventListener('storage',event=>{
  if(persistent&&event.storageArea===storage&&(event.key===WATCHLIST_KEY||event.key===null)){
   saved=parseSaved(event.newValue);render();
