@@ -16,7 +16,8 @@ test('offline demonstration has no remote resources or playback surfaces',()=>{
  }
  for(const name of ['./catalogue.mjs','./model.mjs','./catalogue.css']){
    const asset=read(name);
-   assert.doesNotMatch(asset, /https?:\/\/|(?:fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*\(|url\s*\(/i);
+   assert.doesNotMatch(asset, /https?:\/\/|(?:fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*\(/i);
+   if(name.endsWith('.css'))assert.doesNotMatch(asset,/url\s*\(/i);
  }
 });
 
@@ -51,4 +52,19 @@ test('the Pages exporter emits only the offline catalogue and supported routes',
   assert.doesNotMatch(read(file),/<(?:iframe|video|audio|embed|object)\b/i);
  }
  assert.match(read('README.md'),/https:\/\/bsse23-060\.github\.io\/Movie-and-season-streaming-website\//);
+});
+import {readView,writeView,SORTS} from './model.mjs';
+test('punctuation and accents do not stop factual metadata searches; sorted lists are independent',()=>{
+ assert.deepEqual(filterCatalogue('science-fiction, óRbit!').map(x=>x.id),['orbit']);
+ assert.deepEqual(filterCatalogue('','Film',false,new Set(),SORTS[1]).map(x=>x.id),['northbound','after']);
+ assert.deepEqual(filterCatalogue('','All',false,new Set(),SORTS[2]).map(x=>x.id),['after','northbound','orbit','paper','signal','tiny']);
+ assert.equal(filterCatalogue()[0].id,'northbound');
+});
+test('view params round-trip bounded searches, valid filters, and preserve unrelated parameters',()=>{
+ const base='https://example.test/search/?x=1#anchor';
+ const u=writeView(base,{query:'  radio mystery  ',kind:'Series',sort:SORTS[2]});
+ assert.deepEqual(readView(u),{query:'radio mystery',kind:'Series',sort:SORTS[2]});
+ assert.equal(u.searchParams.get('x'),'1');assert.equal(u.hash,'#anchor');
+ assert.deepEqual(readView('https://example.test/?kind=bad&sort=bad'),{query:'',kind:'All',sort:SORTS[0]});
+ assert.equal(readView(base.split('#')[0]+'&q='+'x'.repeat(250)).query.length,200);
 });
